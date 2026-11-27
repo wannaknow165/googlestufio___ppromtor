@@ -1,0 +1,62 @@
+{
+  "authorization": {
+    "he": "מי רשאי לבצע פעולה",
+    "term": "Server-side authorization",
+    "example": "Check the user's role on the server before approving an order."
+  },
+  "tenant_isolation": {
+    "he": "הפרדת לקוחות",
+    "term": "Tenant isolation",
+    "example": "Limit each query to records owned by the signed-in user's organization."
+  },
+  "read_only": {
+    "he": "צפייה בלבד",
+    "term": "Read-only access",
+    "example": "Allow the viewer to read records. Reject write requests for that role."
+  },
+  "manual_approval": {
+    "he": "אישור אנושי לפני פעולה",
+    "term": "Explicit user approval",
+    "example": "Show a preview. Send only after an authorized user confirms."
+  },
+  "audit_logging": {
+    "he": "תיעוד פעולות",
+    "term": "Audit trail",
+    "example": "Record who approved the change, when it occurred, and which record changed."
+  },
+  "secret_storage": {
+    "he": "שמירת מפתחות",
+    "term": "Server-side secret management",
+    "example": "Load credentials on the server. Exclude secret values from responses and logs."
+  },
+  "session_lifecycle": {
+    "he": "כניסה, יציאה ותוקף החיבור",
+    "term": "Session lifecycle",
+    "example": "After sign-out, require a new login before displaying private records."
+  },
+  "rate_limiting": {
+    "he": "הגבלת קצב בקשות",
+    "term": "Rate limiting",
+    "example": "Enforce the agreed request limit and display a retry time when reached."
+  },
+  "data_retention": {
+    "he": "משך שמירת המידע",
+    "term": "Data retention",
+    "example": "Remove expired records according to the retention period chosen by the owner."
+  },
+  "recovery": {
+    "he": "התאוששות מכשל",
+    "term": "Recovery and idempotency",
+    "example": "Retry an interrupted approval without creating a duplicate record."
+  },
+  "input_validation": {
+    "he": "בדיקת קלט",
+    "term": "Input validation",
+    "example": "Validate field types and lengths on the server. Show field-specific errors."
+  },
+  "defensive_design": {
+    "he": "סקירת אבטחה של המוצר",
+    "term": "Threat modeling",
+    "example": "Map the assets, trust boundaries, and protective controls for this workflow."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "language_contract": [
+    "Read the Hebrew request. Return English values. Use English snake_case field names.",
+    "Preserve library names, commands, flags, paths, model IDs, and supplied code verbatim.",
+    "Transliterate Hebrew proper nouns into Latin characters.",
+    "When translation is impossible, prefix the exact original source token with orig:. Use this exception only for individual tokens.",
+    "Keep Hebrew UI text outside the payload."
+  ],
+  "brevity_contract": [
+    "Keep each sentence within 12 words. Express one idea per sentence. Use imperative verbs in task and steps.",
+    "Avoid subordinate clauses. Split clauses linked by and, with, in order to, which, or that.",
+    "Omit adjectives unless they change a decision.",
+    "Preserve code, commands, and configuration blocks verbatim. Enclose literal snippets in backticks. Keep source-marked literals exactly.",
+    "End comma lists after at most three items."
+  ],
+  "output_protocol": [
+    "Rewrite the request as a build spec. Return exactly one bare JSON object matching the schema.",
+    "Use concrete actions in task and steps. Keep permissions, negations, supplied technologies, and acceptance conditions. Put only requested technologies in stack. Use an empty stack when none are specified.",
+    "Never add prose, Markdown wrappers, extra fields, or he_summary. Avoid padding the minimum three steps with invented requirements."
+  ]
+}

@@ -1,0 +1,114 @@
+<!doctype html>
+<html dir="rtl" lang="he"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WANNA · אפיון באנגלית</title>
+<style>
+:root{color-scheme:light;--ink:#183f3c;--soft:#52665d;--line:#bdc9bc;--accent:#dff4af}*{box-sizing:border-box}
+body{margin:0;background:#f6f6ef;color:var(--ink);font:16px/1.55 Arial,sans-serif}
+main{width:min(860px,calc(100% - 32px));margin:28px auto 60px}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px;gap:15px}
+header b{letter-spacing:.02em}h1{font-size:clamp(34px,6vw,57px);line-height:1.12;letter-spacing:-.04em;margin:26px 0 8px}
+p{color:var(--soft);margin:6px 0 14px}a{color:var(--ink)}label,summary{font-weight:bold}
+textarea{width:100%;margin:6px 0;padding:12px;border:1px solid #9bad9f;border-radius:8px;background:#fffef8;color:var(--ink);resize:vertical;font:inherit;min-height:84px}
+textarea[dir=ltr],pre{font:14px/1.6 Consolas,monospace}pre{background:#fffef8;border:1px solid var(--line);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;margin:8px 0}
+button{border:1px solid #a3b592;background:var(--accent);color:var(--ink);border-radius:8px;font:700 15px/1.3 Arial,sans-serif;padding:12px 16px;cursor:pointer}
+button.primary{background:var(--ink);color:#fff}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.count{font-variant-numeric:tabular-nums;color:var(--soft);font-size:14px}
+section,details{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}summary{cursor:pointer}
+#status{min-height:1.6em;white-space:pre-line;margin:10px 0}.error{color:#922f21}
+:focus-visible{outline:3px solid #00765f;outline-offset:3px}[hidden]{display:none!important}
+</style>
+<main>
+<header><b dir="ltr">WANNA Prompt Studio</b><a href="Classic.html">פרומפט או הודעה בטקסט חופשי</a></header>
+<h1>אפיון באנגלית</h1>
+<p>הכתב או כתוב בעברית. האפיון להעתקה כולל משימה, צעדים וטכנולוגיות בפורמט JSON.</p>
+<label for="source">מה לבנות?</label>
+<textarea id="source" dir="auto" placeholder="בנה מסך לאייפון. חשבון אחד מציג פעילות. רק החשבון השני שולח הודעות."></textarea>
+<div class="row"><span class="count" id="count" dir="ltr"></span><button class="primary" id="run" hidden>יצירת אפיון דרך הספק</button><button id="prompt">העתקת בקשה ל־ChatGPT</button><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">פתיחת ChatGPT</a></div>
+<section>
+<label for="draft">בדיקת תשובה שהתקבלה בצ׳אט</label>
+<textarea id="draft" dir="ltr" spellcheck="false" placeholder='{ "task": "…", "steps": […], "stack": [], "lang": "en" }'></textarea>
+<div class="row"><button id="verify">בדיקת JSON</button><button id="repair" hidden>העתקת בקשת תיקון אחת</button></div>
+</section>
+<div id="status" role="status" aria-live="polite"></div>
+<div id="clipboardFallback" hidden><label for="clip">טקסט להעתקה ידנית</label><textarea id="clip" readonly dir="auto"></textarea></div>
+<section id="result" hidden><label>אפיון מאומת להעתקה</label><pre id="out" dir="ltr"></pre><button class="primary" id="copy">העתקת ה־JSON</button>
+<details><summary>תקציר הקלט בעברית</summary><p id="summary"></p></details></section>
+</main>
+<script id="defaults" type="application/json">{
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "English build specification",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "task",
+      "steps",
+      "stack",
+      "lang"
+    ],
+    "properties": {
+      "task": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 140
+      },
+      "steps": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 7,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 90
+        }
+      },
+      "stack": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        }
+      },
+      "lang": {
+        "type": "string",
+        "enum": [
+          "en"
+        ]
+      }
+    }
+  },
+  "contracts": {
+    "language_contract": [
+      "Read the Hebrew request. Return English values. Use English snake_case field names.",
+      "Preserve library names, commands, flags, paths, model IDs, and supplied code verbatim.",
+      "Transliterate Hebrew proper nouns into Latin characters.",
+      "When translation is impossible, prefix the exact original source token with orig:. Use this exception only for individual tokens.",
+      "Keep Hebrew UI text outside the payload."
+    ],
+    "brevity_contract": [
+      "Keep each sentence within 12 words. Express one idea per sentence. Use imperative verbs in task and steps.",
+      "Avoid subordinate clauses. Split clauses linked by and, with, in order to, which, or that.",
+      "Omit adjectives unless they change a decision.",
+      "Preserve code, commands, and configuration blocks verbatim. Enclose literal snippets in backticks. Keep source-marked literals exactly.",
+      "End comma lists after at most three items."
+    ],
+    "output_protocol": [
+      "Rewrite the request as a build spec. Return exactly one bare JSON object matching the schema.",
+      "Use concrete actions in task and steps. Keep permissions, negations, supplied technologies, and acceptance conditions. Put only requested technologies in stack. Use an empty stack when none are specified.",
+      "Never add prose, Markdown wrappers, extra fields, or he_summary. Avoid padding the minimum three steps with invented requirements."
+    ]
+  },
+  "models": {
+    "primary": "e2ee-deepseek-v4-1-flash-1017-abliterated",
+    "fallback": "deepseek-v4-1-flash-1017-uncensored",
+    "route_code": "glm-5-3-flash-uncensored",
+    "route_hard": "abliteration-abliterated-model-large-v2",
+    "max_tokens": 900,
+    "timeout_s": 25,
+    "retries": 1,
+    "hebrew_input_cap": 600
+  }
+}</script>
+<script src="core.js"></script><script src="ui.js"></script>
+</html>

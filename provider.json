@@ -1,0 +1,4 @@
+{
+  "base_url": "https://api.venice.ai/api/v1",
+  "structured_output": "auto"
+}

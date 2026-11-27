@@ -1,0 +1,10 @@
+{
+  "primary": "e2ee-deepseek-v4-1-flash-1017-abliterated",
+  "fallback": "deepseek-v4-1-flash-1017-uncensored",
+  "route_code": "glm-5-3-flash-uncensored",
+  "route_hard": "abliteration-abliterated-model-large-v2",
+  "max_tokens": 900,
+  "timeout_s": 25,
+  "retries": 1,
+  "hebrew_input_cap": 600
+}

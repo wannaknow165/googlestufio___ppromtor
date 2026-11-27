@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "English build specification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task", "steps", "stack", "lang"],
+  "properties": {
+    "task": {"type": "string", "minLength": 1, "maxLength": 140},
+    "steps": {"type": "array", "minItems": 3, "maxItems": 7, "items": {"type": "string", "minLength": 1, "maxLength": 90}},
+    "stack": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 40}},
+    "lang": {"type": "string", "enum": ["en"]}
+  }
+}

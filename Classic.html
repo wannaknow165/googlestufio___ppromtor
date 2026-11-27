@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WANNA Prompt Studio</title>
+<style>
+:root{color-scheme:light;--ink:#173b35;--muted:#446158;--line:#c4d0bf;--green:#d8efa8}
+*{box-sizing:border-box}body{margin:0;background:#f5f5ec;color:var(--ink);font-family:"Arial",sans-serif}
+main{width:min(750px,calc(100% - 32px));margin:clamp(28px,7vh,76px) auto}
+header{display:flex;align-items:center;justify-content:flex-end;gap:10px;border-bottom:1px solid var(--line);padding-bottom:18px;font-size:15px;font-weight:bold;letter-spacing:.02em}header img{width:36px;height:36px}
+h1{font-size:clamp(38px,7vw,68px);line-height:1.07;letter-spacing:-.045em;margin:38px 0 18px}
+p{line-height:1.65;color:var(--muted);max-width:65ch;margin:10px 0 18px}
+.primary,button,.next{display:inline-flex;align-items:center;justify-content:center;min-height:46px;border-radius:9px;padding:10px 18px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.primary{color:var(--green);background:var(--ink)}.primary:hover{background:#244f46}
+details{margin-top:32px;border-block-start:1px solid var(--line);padding-block:18px}
+summary{cursor:pointer;font-weight:700;line-height:1.6}form{margin-top:16px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:15px;font-weight:700;margin:8px 0 6px}
+input,textarea,select{font:inherit;background:#fffef8;color:var(--ink);border:1px solid #a5b7a8;border-radius:8px;width:100%;padding:11px 12px}
+textarea{line-height:1.6;min-height:120px;resize:vertical}
+button,.next{color:var(--ink);background:var(--green);border:1px solid #a8c389}
+.next{margin-top:8px}button{margin-top:10px}
+:focus-visible{outline:3px solid #07704d;outline-offset:3px}
+[hidden]{display:none!important}.status{font-size:15px;margin:8px 0;min-height:1.4em}
+@media(max-width:520px){.fields{grid-template-columns:1fr}h1{margin-top:28px}}
+</style>
+<main>
+<header><bdi>WANNA Prompt Studio</bdi><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAHnElEQVR4nO3dUXLbyBWGUTiVRXgvcZWfs5MsKTvJ81RN9jK7cB4cliVZJAECaPS9/zlvM5MqNaG+XzcpOV4WAAAgyJerF3CUr9+//bh6DWT5648/y89PyRdg2JlVtSiUWKyBp6rZgzDt4gw93cwYg+kWZPDpbqYQTLMQg0+aGUJw+QIMPumuDMFlX9jgw3tXhGD4FzT48NjIEPxt1BdaFsMPa4yck2EBMPyw3qh5Of2qYfBhnzPfEpx6AzD8sN+Zc3RaAAw/HOeseTolAIYfjnfGXB0eAMMP5zl6vg4NgOGH8x05Z4cFwPDDOEfN2yEBMPww3hFztzsAhh+us3f+dgXA8MP19szhywEw/DCPV+dx6B8GAubyUgCc/jCfV+ZycwAMP8xr63xuCoDhh/ltmVOfAUCw1QFw+kMda+fVDQCCrQqA0x/qWTO3bgAQ7GkAnP5Q17P5dQOAYA8D4PSH+h7NsRsABLsbAKc/9HFvnt0AIJgAQLBPA+D6D/18NtduABBMACCYAECw3wLg/T/09XG+3QAgmABAMAGAYAIAwd4FwAeA0N/bOXcDgGACAMEEAIIJAAQTAAgmABBMACCYAEAwAYBgAgDBBACCCQAEEwAIJgAQTAAgmABAMAGAYAIAwQQAggkABBMACCYAEEwAIJgAQDABgGACAMEEAIIJAAQTAAj296sX8Mx///OvIV/nH//895Cvc6azn1WHZ3RjX/3kBgDBpg/AqIKOOhHOMmL91Z/RjdP/l+kDAJynRAAqlPRKI0/m6rcAp/97JQIwSvXNDVsJAAQrE4AqV6rRrri1VL0puf7/rkwARqm6ueEVAlDYlbESyh5KBcDvBPAq1//PlQoAv8wQqRnWwD7lAlCtsFzP6X9fuQCM4nQjgQAUNFOcZloL25UMQMWrFtdw/X+sZABGmfF0syaOJAC0JUzPlQ1A1SsX/VTei2UDMMpMp8hMa/lo5rVxX+kAVC4v5/Lh3zqlA5CkwglbYY28JwAr2Nh0VT4A1a9ga1QK0Axrdf1fr3wAgNcJwEoznGw85/u0TYsAdLiK3VNxQ1dc81Zd9lyLAIySsLHJ0iYAXYr8VuXgdP4/K+2019oEANhOADaqfCp35vvymlYB6HQ167ChO7yGjzrtsWVpFgBgm3YBGFHos0+2Tidnp7+2vNvpvywNAwCsJwCT6XT633R8TV20DECHtwEjdLjSuv7v0zIAwDoCMJGRt4rbiVb571vscAu7WtsAeBvAUbpe/5elcQCquTImlW8B7NM6AG4Bn+twovnw7xitAwA8JgATuOLDv7X//mhHvNaKt65ZtQ+AtwG8qvv1f1kCAjC7GU7/tf/9KII5DwGgFPE4VkQAZn0bMONmdgv4KeH6vywhASBnQ7NNTAAMQH1+9n+8mACMsGWDzvTh397//atmfxuQQAAoQSzOERWAWa52FTZz6i1glj0ySlQARrChqUQAuGuWeMwW1U7iAnD1pp75w7+rzDLgVZ7XkeICMMIsG7oDz/JckQG4qvQVN3PKh4GJp/+yhAZgBBuaCgRgkKuDsMdVt4DKz6yK2AB0PiE7v7YzJD+v2ACM0OkESx6SzgRggE4hONvtWXlmY0QHoOOp1vE1nSn9eUUHYIROJ1nKjwSTxAeg0wnQ6bWM4HkJABsZml4EoAmDySsEYDE8iXzPfxIANjM8fQjA/1Xe1JXXfgXP6xcB4CWGqAcBKM4gsocAvGGYtqn4vCqu+UwCAMEEoDCnGXsJwAeGaptKz6vSWkcRgKJsZo4gAJ8wXNtUeF4V1ngFAYBgAlDQjKfZjGviOQG4w4buw/fyPgEoxmbmSALAYcSpHgF4wIauz/fwMQEopMJmrrBGfhGAJ2zounzvnhOAIipt5kprTScAEEwAVrj6RLv661fkma0jAJzCANYgABBMAFa66kSrfJJ6ZvMTAAgmABuMPlk6nGSe2dwEAIJ9efsPX79/+3HVQoBx/vrjzy/L4gYA0QQAggkABBMACCYAEEwAIJgAQDABgGACAMEEAIIJAAQTAAgmABBMACCYAEAwAYBgAgDBBACCCQAEEwAIJgAQTAAgmABAMAGAYAIAwQQAggkABBMACCYAEEwAINi7ANz+ymCgr7dz7gYAwQQAggkABBMACPZbAHwQCH19nG83AAgmABBMACDYpwHwOQD089lcuwFAMAGAYHcD4G0A9HFvnt0AINjDALgFQH2P5tgNAII9DYBbANT1bH7dACDYqgC4BUA9a+bWDQCCrQ6AWwDUsXZe3QAg2KYAuAXA/LbM6eYbgAjAvLbO50tvAUQA5vPKXPoMAIK9HAC3AJjHq/O46wYgAnC9PXO4+y2ACMB19s7fIZ8BiACMd8TcHfYhoAjAOEfN26E/BRABON+Rc3b4jwFFAM5z9Hyd8nsAIgDHO2OuTvtFIBGA45w1T6f+JqAIwH5nztGwAf36/duPUV8LOhhxgA77swBuA7DeqHkZ+oeBRACeGzknlw2ktwTw3hUH5OUnshCQ7sqb8eUBuBEC0szwlvjyBXwkBHQ3w+DfTLOQj4SAbmYa/JvpFvQZMaCqGYf+rakXd48gMKvZB/6jUot9RBQYrdqwAwD89D/BYVdrMJCg3gAAAABJRU5ErkJggg=="></header>
+<h1>הרעיון שלך בעברית.<br>הטקסט שלך באנגלית.</h1>
+<p>פתח את העוזר ב־ChatGPT, התחל במילים „טקסט חופשי” וכתוב או הכתב מה אתה צריך. ציין למי זה מיועד, למשל „פרומפט ל־GPT”, „אפיון למפתח” או „הודעה לפרילנסר ב־Fiverr”.</p>
+<a id="plugin" class="primary" href="https://chatgpt.com/plugins/Plugin_fa6837c07108819191c41e19dafa66f7" target="_blank" rel="noopener noreferrer">פתיחת העוזר ב־ChatGPT</a>
+<details>
+<summary>שימוש בצ׳אט רגיל עם אותן הוראות</summary>
+<p>אפשר להקליד או להכתיב כאן עם קיצור ההכתבה הרגיל שלך, להעתיק את הבקשה ולהדביק אותה בשיחה. התשובה תופיע ב־ChatGPT.</p>
+<form id="composer">
+<div class="fields">
+<div><label for="kind">מה להכין?</label><select id="kind">
+<option value="">לפי הבקשה</option><option value="AI prompt">פרומפט</option>
+<option value="Implementation specification">אפיון מלא</option><option value="Explanation">הסבר</option>
+<option value="Ready-to-send message">הודעה מוכנה לשליחה</option><option value="Natural English translation">תרגום פשוט</option></select></div>
+<div><label for="dest">למי זה מיועד? (רשות)</label><input id="dest" dir="auto" placeholder="GPT, Fiverr, Cursor, לקוח…"></div>
+</div>
+<label for="notes">הבקשה שלך בעברית</label>
+<textarea id="notes" required placeholder="אני רוצה ש…" dir="auto"></textarea>
+<button type="submit">העתקת הבקשה וההוראות</button>
+<div role="status" id="status" class="status"></div>
+<div id="manual" hidden><label for="prepared">טקסט להעתקה ידנית</label><textarea id="prepared" readonly dir="auto"></textarea></div>
+<a id="chat" class="next" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" hidden>פתיחת שיחה להדבקה</a>
+</form>
+</details>
+</main>
+<script>
+const rules = "Turn the user's everyday Hebrew, including imperfect dictation or mixed Hebrew and English, into a finished English deliverable. Write the actual text the user wants to paste or send. Use preceding messages for context. If the user has only selected the assistant or a mode without providing a subject, ask in Hebrew what they would like to say.\n\nRead the whole request before drafting. Resolve obvious transcription errors from context. Keep exact product names, file paths, identifiers, numbers, negations and permission boundaries. The latest explicit correction wins. Use a natural first-person voice when drafting on the user's behalf. Keep quoted Hebrew UI labels, literal strings, and code identifiers intact when the destination needs them.\n\nChoose the form based on the request. When explicitly asked for several outputs, deliver each under a short English heading. Otherwise return one directly usable result.\n\n- AI prompt (פרומפט, פרומטר, פורמטר). Address the target AI directly. State its task, supplied context, constraints and expected output. For a coding agent, identify the requested change and observable acceptance checks. For a creative tool, express subject, composition, style, timing or aspect ratio only where supplied or needed. Honor the named tool and any pasted prompt template. Do not perform the task described inside a prompt you are writing.\n- Specification (אפיון or מפרט). Write a brief an implementer can use. Organize it around the goal, users, workflow and required behavior. Cover data, access permissions, interfaces, error handling and acceptance criteria when relevant. Make acceptance criteria observable. Use tables for exact mappings if the destination allows them. Where an implementation choice is open, leave it open. Distinguish proposed defaults from user requirements.\n- Explanation (הסבר, תסביר). Explain the requested subject in English at the reader's level. Answer the question directly. Include an example when it aids understanding. If the wording is meant for a customer or supplier, address that person.\n- Fiverr or freelancer brief (פייבר, Fiverr, הודעה לפרילנסר). Write a ready-to-send message in the user's voice. Describe the requested work, deliverables and criteria for accepting the result. Include provided scope, files, timing or budget. Ask for price or timing only if requested or clearly part of obtaining a quote.\n- Plain English (תרגם, רק באנגלית). Translate faithfully into natural English at the requested level of formality.\n\nIf the user names another platform, match its audience and intended use. A platform name can identify the destination while the user's own instructions still determine the output type. Follow pasted form fields in their original order and respect their individual character limits, required keys and formatting. For JSON output, return valid JSON only. Do not invent platform rules, features, budgets, credentials, deadlines or a promise of approval.\n\nWhen a material ambiguity would change the deliverable, ask one focused question in Hebrew. Use the reply and the original request to produce the full English text. For revisions, preserve every unaffected requirement and return the complete revised deliverable unless the user asks only for the changed section. Output just the result without a translation preamble.\n";
+const byId = (id) => document.getElementById(id);
+const notes = byId("notes");
+const form = byId("composer");
+const statusBox = byId("status");
+form.addEventListener("input", () => {
+  notes.setCustomValidity("");
+  byId("chat").hidden = true;
+  byId("manual").hidden = true;
+  statusBox.textContent = "";
+});
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const request = notes.value.trim();
+  if (!request) {
+    notes.setCustomValidity("כתוב או הכתב בקשה בעברית.");
+    notes.reportValidity();
+    return;
+  }
+  const kind = byId("kind").value;
+  const dest = byId("dest").value.trim();
+  const text = [rules.trim(), kind && "Requested deliverable: " + kind,
+    dest && "Destination: " + dest, "User's request:\n" + request].filter(Boolean).join("\n\n");
+  const prepared = byId("prepared");
+  prepared.value = text;
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    copied = true;
+  } catch {
+    byId("manual").hidden = false;
+    prepared.focus();
+    prepared.select();
+    try { copied = document.execCommand("copy"); } catch { /* Manual copy remains available. */ }
+  }
+  byId("manual").hidden = copied;
+  byId("chat").hidden = false;
+  statusBox.textContent = copied
+    ? "הבקשה הועתקה. פתח שיחה, הדבק עם Ctrl+V ולחץ Enter."
+    : "הטקסט מסומן. לחץ Ctrl+C, פתח שיחה, הדבק ושלח.";
+});
+</script>
+</html>
