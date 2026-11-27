@@ -1,0 +1,108 @@
+[
+  {
+    "id": "know_arch_baseline",
+    "title": "WANNA Prompt Studio Core Contracts & Validation",
+    "goal": "Validate Hebrew-to-English compact build specifications against spec.schema.json",
+    "tags": [
+      "spec",
+      "validation",
+      "hebrew",
+      "json",
+      "core.js"
+    ],
+    "outcome": "architecture_pattern",
+    "summary": "core.js enforces 600-char Hebrew input cap, 12-word sentence brevity, imperative verbs, literal backtick preservation, and repairs invalid fields via mergeRepair.",
+    "lesson": "Always run WannaSpec.inspect before accepting compact JSON output; preserve valid sibling fields during single-pass repair.",
+    "workflowTemplate": [
+      {
+        "id": "n1",
+        "label": "Master Orchestrator",
+        "role": "master_orchestrator",
+        "kind": "orchestrator",
+        "dependencies": []
+      },
+      {
+        "id": "n2",
+        "label": "Research & RAG Context",
+        "role": "research",
+        "kind": "agent",
+        "dependencies": [
+          "n1"
+        ]
+      },
+      {
+        "id": "n3",
+        "label": "Spec Formatter (Dev)",
+        "role": "development",
+        "kind": "agent",
+        "dependencies": [
+          "n2"
+        ]
+      },
+      {
+        "id": "n4",
+        "label": "WannaSpec QA Validator",
+        "role": "qa",
+        "kind": "qa",
+        "dependencies": [
+          "n3"
+        ]
+      }
+    ],
+    "createdAt": "2026-11-27T19:56:55.960Z",
+    "reuseCount": 1
+  },
+  {
+    "id": "know_security_baseline",
+    "title": "Hybrid Architect + Defensive Security Review Pattern",
+    "goal": "Run defensive product security review using fixed builder-terms topics without leaking private context",
+    "tags": [
+      "security",
+      "architect",
+      "builder-terms",
+      "authorization",
+      "audit"
+    ],
+    "outcome": "architecture_pattern",
+    "summary": "architect.cjs isolates private user text from the security advisor, passing only surface classification and curated topic IDs from builder-terms.json.",
+    "lesson": "Keep security consultation topic-scoped and treat advisor failure transparently without fabricating third-party endorsement.",
+    "workflowTemplate": [
+      {
+        "id": "n1",
+        "label": "Master Orchestrator",
+        "role": "master_orchestrator",
+        "kind": "orchestrator",
+        "dependencies": []
+      },
+      {
+        "id": "n2",
+        "label": "Architecture Analysis",
+        "role": "architecture",
+        "kind": "agent",
+        "dependencies": [
+          "n1"
+        ]
+      },
+      {
+        "id": "n3",
+        "label": "Defensive Security Gate",
+        "role": "security",
+        "kind": "security",
+        "dependencies": [
+          "n2"
+        ]
+      },
+      {
+        "id": "n4",
+        "label": "Documentation & Evidence",
+        "role": "documentation",
+        "kind": "agent",
+        "dependencies": [
+          "n3"
+        ]
+      }
+    ],
+    "createdAt": "2026-11-27T19:56:55.961Z",
+    "reuseCount": 1
+  }
+]

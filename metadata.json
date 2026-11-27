@@ -1,0 +1,8 @@
+{
+  "name": "WANNA 3D AI Workspace",
+  "description": "Intelligent real-time 3D AI workflow workspace and multi-agent orchestrator built on WANNA Prompt Studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
