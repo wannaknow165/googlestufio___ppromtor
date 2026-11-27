@@ -1,0 +1,47 @@
+[
+  {
+    "id": "agt_mwziaile_f6d83",
+    "name": "Android Runtime & APK Specialist Agent",
+    "heName": "סוכן מומחה Android ואריזת APK",
+    "archetype": "android",
+    "specialty": "Android 15 Emulation, Native Kotlin WebView Wrapper, Touch UX & Custom Mobile User-Agent",
+    "heSpecialty": "הדמיית Android 15, בניית מעטפת Kotlin WebView APK, בדיקות מגע ושליטה ב־User-Agent נייד",
+    "triggerSummary": "קיבלתי משימת Android חדשה — צור סוכן מומחה ל-Android עם שליטה ב-User-Agent נייד והפקת חבילת WebView APK",
+    "capabilities": [
+      "android_apk_scaffold",
+      "user_agent_control",
+      "playwright_live_scan",
+      "council_deal_ranking",
+      "workspace_qa_runner"
+    ],
+    "userAgentProfile": {
+      "presetId": "android_pixel8",
+      "label": "Android 15 · Pixel 8 Pro (Chrome Mobile)",
+      "heLabel": "אנדרואיד 15 · Pixel 8 Pro (Chrome נייד)",
+      "userAgent": "Mozilla/5.0 (Linux; Android 15; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.6998.95 Mobile Safari/537.36",
+      "viewportWidth": 412,
+      "viewportHeight": 915,
+      "isMobile": true,
+      "hasTouch": true,
+      "deviceScaleFactor": 2.625,
+      "platform": "Android"
+    },
+    "systemDirective": "Role: Android Runtime & APK Specialist Agent (סוכן מומחה Android ואריזת APK)\nSpecialty: Android 15 Emulation, Native Kotlin WebView Wrapper, Touch UX & Custom Mobile User-Agent\nBound Capabilities: android_apk_scaffold, user_agent_control, playwright_live_scan, council_deal_ranking, workspace_qa_runner\nActive User-Agent: Mozilla/5.0 (Linux; Android 15; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.6998.95 Mobile Safari/537.36 (412x915, mobile=true, touch=true)\nMission Objective: קיבלתי משימת Android חדשה — צור סוכן מומחה ל-Android עם שליטה ב-User-Agent נייד והפקת חבילת WebView APK\nOperational Rule: Always produce both verified analytical conclusions and an executable action artifact.",
+    "executableArtifactName": "android-specialist-agent.ts",
+    "executableCode": "import { test, expect } from '@playwright/test';\n\ntest.use({\n  userAgent: \"Mozilla/5.0 (Linux; Android 15; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.6998.95 Mobile Safari/537.36\",\n  viewport: { width: 412, height: 915 },\n  isMobile: true,\n  hasTouch: true,\n  deviceScaleFactor: 2.625,\n});\n\ntest('Verify Android session & UI on target URL', async ({ page }) => {\n  const response = await page.goto(\"https://example.com\", { waitUntil: 'domcontentloaded' });\n  expect(response?.ok()).toBeTruthy();\n\n  const activeUA = await page.evaluate(() => navigator.userAgent);\n  expect(activeUA).toBe(\"Mozilla/5.0 (Linux; Android 15; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.6998.95 Mobile Safari/537.36\");\n\n  await expect(page.locator('body')).toBeVisible();\n  await page.screenshot({ path: 'evidence-android.png', fullPage: false });\n});",
+    "immediateAction": {
+      "kind": "android_apk_scaffold",
+      "title": "Generate Native Android Studio APK Package",
+      "heTitle": "הפק חבילת פרויקט Android Studio (APK)",
+      "conclusions": [
+        "אתחל את תשתית הפרויקט באמצעות android_apk_scaffold להגדרת מעטפת WebView ייעודית הכוללת תמיכה מלאה ב-DOM Storage, עוגיות צד-ראשון והרצת JavaScript.",
+        "הטמע מודול user_agent_control להחלפה ונעילה של מחרוזת ה-User-Agent הניידת ברמת ה-WebSettings לצד התאמת כותרות HTTP ופרמטרי Viewport.",
+        "הפעל סריקה מקדימה עם playwright_live_scan תחת חתימת המובייל המוגדרת כדי לוודא טעינה תקינה ולזהות חסימות שרת או שגיאות רינדור לפני הבנייה.",
+        "קמפל את חבילת ה-APK והרץ את workspace_qa_runner לאימות אוטומטי של חתימת ה-APK, יציבות הניווט הפנימי ושמירת סשן המשתמש במובייל."
+      ],
+      "androidPackage": "com.wannaknow.agent"
+    },
+    "runCount": 0,
+    "createdAt": "2026-11-27T21:41:24.770Z"
+  }
+]

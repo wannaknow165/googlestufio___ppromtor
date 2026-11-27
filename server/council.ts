@@ -165,7 +165,7 @@ export function scoreCouncilEntries(goal: string, entries: CouncilEntryInput[]):
     const requirementCoverage = Math.min(25, Math.round(kwRatio * 20 + (text.length > 250 ? 5 : 2)));
 
     // 2. Reasoning depth & edge cases (0..25)
-    const lines = text.split('\n').filter((l) => l.trim().length > 0).length;
+    const lines = text.split('\n').filter((l: string) => l.trim().length > 0).length;
     const structureSignals = [
       /tradeoff|alternative|risk|edge case|fallback|failure|סיכון|חלופה|מקרה קצה|גיבוי|שלב/i.test(text),
       /1\.|2\.|3\.|\n-\s|\n\*\s/.test(text),
@@ -263,7 +263,7 @@ export function scoreCouncilEntries(goal: string, entries: CouncilEntryInput[]):
       for (const runnerUp of nonEmpty.slice(1)) {
         const snippet = runnerUp.response
           .split('\n')
-          .filter((l) => l.trim().length > 15)
+          .filter((l: string) => l.trim().length > 15)
           .slice(0, 4)
           .join('\n');
         consensusLines.push(`- **${runnerUp.seatName} (#${runnerUp.rank}, ${runnerUp.totalScore}/100):**\n${snippet}`);

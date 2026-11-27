@@ -57,7 +57,9 @@ export const BottomDock: React.FC<BottomDockProps> = ({
   return (
     <div
       dir={lang === 'he' ? 'rtl' : 'ltr'}
-      className="fixed bottom-4 left-1/2 xl:left-[calc(50%+195px)] z-10 -translate-x-1/2 flex flex-col items-center max-w-[94vw]"
+      className={`fixed bottom-4 left-1/2 z-10 -translate-x-1/2 flex flex-col items-center max-w-[94vw] ${
+        lang === 'he' ? 'xl:left-[calc(50%-210px)]' : 'xl:left-[calc(50%+210px)]'
+      }`}
     >
       <button
         type="button"

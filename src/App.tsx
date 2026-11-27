@@ -1,16 +1,23 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import { Languages } from 'lucide-react';
 import { WorkflowScene } from './three/WorkflowScene.ts';
 import { ChatPanel } from './components/ChatPanel.tsx';
 import { NodeInspector } from './components/NodeInspector.tsx';
 import { EvidenceDrawer } from './components/EvidenceDrawer.tsx';
 import { BottomDock } from './components/BottomDock.tsx';
 import { GoogleWorkspaceModal } from './components/GoogleWorkspaceModal.tsx';
+import { BrowserAndroidModal } from './components/BrowserAndroidModal.tsx';
+import { CouncilModal } from './components/CouncilModal.tsx';
+import { AgentForgeModal } from './components/AgentForgeModal.tsx';
+import { PWAInstallButton, OfflineIndicator } from './components/PWAInstallButton.tsx';
 import { initAuth, googleSignIn, logout, getAccessToken } from './services/googleAuth.ts';
 import { UI_COPY, type UILang } from './i18n.ts';
 import type { User } from 'firebase/auth';
 import type {
+  BrowserInspectResult,
   ChatMessage,
   EvidenceBundle,
+  ForgedAgent,
   KnowledgeEntry,
   SystemArchitecture,
   UploadedArchiveManifest,
@@ -38,6 +45,7 @@ export const App: React.FC = () => {
   const [currentRun, setCurrentRun] = useState<WorkflowRun | null>(null);
   const [evidence, setEvidence] = useState<EvidenceBundle | null>(null);
   const [knowledge, setKnowledge] = useState<KnowledgeEntry[]>([]);
+  const [forgedAgents, setForgedAgents] = useState<ForgedAgent[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [uploadedArchives, setUploadedArchives] = useState<UploadedArchiveManifest[]>([]);
   const [selectedFiles, setSelectedFiles] = useState<string[]>([]);
@@ -50,8 +58,14 @@ export const App: React.FC = () => {
   const [chatCollapsed, setChatCollapsed] = useState(false);
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [labelsVisible, setLabelsVisible] = useState(true);
+
   const [evidenceOpen, setEvidenceOpen] = useState(false);
   const [googleOpen, setGoogleOpen] = useState(false);
+  const [browserLabOpen, setBrowserLabOpen] = useState(false);
+  const [councilOpen, setCouncilOpen] = useState(false);
+  const [councilSeedGoal, setCouncilSeedGoal] = useState('');
+  const [agentForgeOpen, setAgentForgeOpen] = useState(false);
+
   const [user, setUser] = useState<User | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(() => getAccessToken());
   const [needsAuth, setNeedsAuth] = useState(true);
@@ -60,6 +74,7 @@ export const App: React.FC = () => {
   const [runningTests, setRunningTests] = useState(false);
 
   const t = UI_COPY[lang];
+  const isRtl = lang === 'he';
   viewModeRef.current = viewMode;
 
   const handleToggleLang = useCallback(() => {
@@ -89,13 +104,22 @@ export const App: React.FC = () => {
     return () => unsub();
   }, []);
 
-  // Load previously uploaded ZIP archives on mount
+  // Load persisted uploads & forged agents on mount
   useEffect(() => {
     fetch('/api/uploads')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data?.uploads && Array.isArray(data.uploads)) {
           setUploadedArchives(data.uploads);
+        }
+      })
+      .catch(() => {});
+
+    fetch('/api/agents')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.agents && Array.isArray(data.agents)) {
+          setForgedAgents(data.agents);
         }
       })
       .catch(() => {});
@@ -120,22 +144,39 @@ export const App: React.FC = () => {
         setUploadedArchives((prev) => [manifest, ...prev.filter((m) => m.id !== manifest.id)]);
         setLastRawUploadFile(file);
 
-        // Auto-attach the top extracted files / telegram summary to the active prompt
-        setSelectedFiles((prev) => {
-          const merged = [...manifest.attachedFiles, ...prev];
-          return Array.from(new Set(merged)).slice(0, 6);
-        });
+        const nextAttached = Array.from(new Set([...manifest.attachedFiles, ...selectedFiles])).slice(0, 6);
+        setSelectedFiles(nextAttached);
+
+        // Immediately synthesize a specialized Analyst Agent for the uploaded material!
+        try {
+          const forgeRes = await fetch('/api/agents/forge', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              goal: `נתח את הקובץ "${manifest.originalName}" והפק מסקנות וסוכן מתמחה`,
+              files: nextAttached,
+            }),
+          });
+          if (forgeRes.ok) {
+            const forgeData = await forgeRes.json();
+            if (forgeData?.agent) {
+              setForgedAgents((prev) => [forgeData.agent, ...prev.filter((a) => a.id !== forgeData.agent.id)]);
+            }
+          }
+        } catch {
+          // Non-fatal
+        }
 
         const summaryText =
           manifest.isTelegramExport && manifest.telegramSummary
             ? lang === 'he'
-              ? `הקובץ "${manifest.originalName}" הועלה ופוענח בהצלחה!\nזוהה ייצוא טלגרם: "${manifest.telegramSummary.chatName}" (${manifest.telegramSummary.messageCount} הודעות${
+              ? `הקובץ "${manifest.originalName}" הועלה ופוענח בהצלחה.\nזוהה ייצוא טלגרם: "${manifest.telegramSummary.chatName}" (${manifest.telegramSummary.messageCount} הודעות${
                   manifest.telegramSummary.dateRange ? ` · ${manifest.telegramSummary.dateRange}` : ''
-                }).\nצורפו אוטומטית ${manifest.attachedFiles.length} קובצי הקשר לצ׳אט. אפשר לשאול עליו כל שאלה או ללחוץ "שמור בתיקיית Drive".`
-              : `Uploaded "${manifest.originalName}"!\nDetected Telegram export: "${manifest.telegramSummary.chatName}" (${manifest.telegramSummary.messageCount} messages).\nAttached ${manifest.attachedFiles.length} extracted context file(s) to chat.`
+                }).\nהמוח ייצר אוטומטית סוכן מתמחה לניתוח החומר וצירף ${manifest.attachedFiles.length} קבצים.`
+              : `Uploaded "${manifest.originalName}" — detected Telegram export "${manifest.telegramSummary.chatName}" (${manifest.telegramSummary.messageCount} messages) and synthesized a dedicated Analyst Agent.`
             : lang === 'he'
-              ? `הקובץ "${manifest.originalName}" הועלה בהצלחה (${manifest.extractedTextFiles.length} קובצי טקסט חולצו, ${manifest.mediaCount} קובצי מדיה). צורפו אוטומטית לצ׳אט.`
-              : `Uploaded "${manifest.originalName}" (${manifest.extractedTextFiles.length} text files extracted, ${manifest.mediaCount} media files). Attached to chat.`;
+              ? `הקובץ "${manifest.originalName}" הועלה (${manifest.extractedTextFiles.length} קובצי טקסט חולצו) ונוצר עבורו סוכן ניתוח ייעודי.`
+              : `Uploaded "${manifest.originalName}" (${manifest.extractedTextFiles.length} text files extracted) and synthesized a dedicated Analyst Agent.`;
 
         setMessages((prev) => [
           ...prev,
@@ -144,7 +185,7 @@ export const App: React.FC = () => {
             role: 'assistant',
             content: summaryText,
             ts: new Date().toISOString(),
-            model: 'ZIP & File Intake',
+            model: 'Instant Brain · Archive Intake',
           },
         ]);
       } catch (err: any) {
@@ -162,7 +203,7 @@ export const App: React.FC = () => {
         setUploading(false);
       }
     },
-    [lang],
+    [lang, selectedFiles],
   );
 
   const handleImportDriveBlobToChat = useCallback(
@@ -264,8 +305,11 @@ export const App: React.FC = () => {
             if (event.run) setCurrentRun(event.run);
             if (event.evidence) setEvidence(event.evidence);
             setKnowledge(event.knowledge);
+            if (event.agents) setForgedAgents(event.agents);
           } else if (event.type === 'architecture:updated') {
             setArchitecture(event.architecture);
+          } else if (event.type === 'agents:updated') {
+            setForgedAgents(event.agents);
           } else if (event.type === 'run:updated') {
             setCurrentRun(event.run);
             if (event.run.phase === 'completed' && event.run.finalAnswer) {
@@ -280,7 +324,7 @@ export const App: React.FC = () => {
                     ts: event.run.updatedAt,
                     runId: event.run.id,
                     mode: event.run.mode,
-                    model: 'WANNA Multi-Agent Orchestrator',
+                    model: event.run.forgedAgent ? event.run.forgedAgent.heName : 'WANNA Multi-Agent Orchestrator',
                   },
                 ];
               });
@@ -418,6 +462,12 @@ export const App: React.FC = () => {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to plan workflow');
         setCurrentRun(data.run);
+        if (data.run?.forgedAgent) {
+          setForgedAgents((prev) => [
+            data.run.forgedAgent,
+            ...prev.filter((a) => a.id !== data.run.forgedAgent.id),
+          ]);
+        }
         sceneRef.current?.setCameraPreset('overview');
       } catch (err: any) {
         setMessages((prev) => [
@@ -464,6 +514,75 @@ export const App: React.FC = () => {
       setBusy(false);
     }
   }, []);
+
+  const handleRunForgedAgentAction = useCallback(
+    async (agent: ForgedAgent) => {
+      if (agent.immediateAction.kind === 'council_deal_ranking') {
+        setCouncilSeedGoal(agent.triggerSummary);
+        setCouncilOpen(true);
+        return;
+      }
+
+      if (agent.immediateAction.kind === 'android_apk_scaffold') {
+        const res = await fetch('/api/android/bundle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            appName: agent.heName,
+            packageName: agent.immediateAction.androidPackage || 'com.wannaknow.agent',
+            targetUrl: agent.immediateAction.defaultTargetUrl || window.location.origin,
+            userAgent: agent.userAgentProfile.userAgent,
+          }),
+        });
+        if (res.ok) {
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${agent.id}-android-studio.zip`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      const res = await fetch(`/api/agents/${encodeURIComponent(agent.id)}/execute`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `agt_err_${Date.now()}`,
+            role: 'assistant',
+            content: data.error || 'Agent execution failed.',
+            ts: new Date().toISOString(),
+            error: true,
+          },
+        ]);
+        return;
+      }
+
+      if (data.agent) {
+        setForgedAgents((prev) => prev.map((a) => (a.id === data.agent.id ? data.agent : a)));
+      }
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `agt_ok_${Date.now()}`,
+          role: 'assistant',
+          content: data.output || 'Agent action completed.',
+          ts: new Date().toISOString(),
+          model: lang === 'he' ? agent.heName : agent.name,
+        },
+      ]);
+    },
+    [lang],
+  );
 
   const handleControl = useCallback(
     async (action: 'pause' | 'resume' | 'rollback', runId: string) => {
@@ -550,43 +669,105 @@ export const App: React.FC = () => {
     await fetch(`/api/knowledge/${encodeURIComponent(id)}`, { method: 'DELETE' });
   }, []);
 
+  const handleDeleteForgedAgent = useCallback(async (id: string) => {
+    await fetch(`/api/agents/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    setForgedAgents((prev) => prev.filter((a) => a.id !== id));
+  }, []);
+
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#090d11] text-slate-100">
+    <div className="relative h-screen w-screen overflow-hidden bg-[#070b10] text-slate-100">
       {/* Unobstructed Full-Screen 3D WebGL Canvas */}
       <div ref={canvasMountRef} data-testid="workflow-3d-canvas" className="fixed inset-0 z-0" />
 
-      {/* Minimal Top-Center Title / Phase Badge */}
-      <div
-        dir={lang === 'he' ? 'rtl' : 'ltr'}
-        className="pointer-events-none fixed top-3 left-1/2 z-10 -translate-x-1/2 hidden md:flex items-center gap-3 rounded-xl border border-slate-800/90 bg-[#0d131b]/90 px-3.5 py-1.5 text-xs shadow-lg"
+      {/* Strict 3-Zone Top Navigation Bar */}
+      <header
+        dir={isRtl ? 'rtl' : 'ltr'}
+        className="fixed top-0 left-0 right-0 z-30 flex h-12 items-center justify-between gap-8 border-b border-slate-800/85 bg-[#070b10]/95 px-6"
       >
-        <span className="font-semibold text-slate-200">
-          {viewMode === 'workflow' && currentRun ? t.topCenterWorkflow(currentRun.id) : t.topCenterArch}
-        </span>
-        {currentRun && viewMode === 'workflow' && (
-          <>
-            <span className="text-slate-600">|</span>
-            <span className="font-mono text-[11px] uppercase text-emerald-300">
-              {currentRun.phase.replace('_', ' ')}
-            </span>
-            <span className="text-slate-600">|</span>
-            <span className="font-mono text-[11px] text-slate-400" dir="ltr">
-              {currentRun.totalMetrics.tokensIn + currentRun.totalMetrics.tokensOut} tok · $
-              {currentRun.totalMetrics.costUsd.toFixed(5)}
-            </span>
-          </>
-        )}
-      </div>
+        {/* Zone 1: Single-Line Brand Wordmark */}
+        <a
+          href="#workspace"
+          onClick={(e) => {
+            e.preventDefault();
+            setAgentForgeOpen(false);
+            setBrowserLabOpen(false);
+            setCouncilOpen(false);
+            setEvidenceOpen(false);
+          }}
+          className="text-sm font-bold tracking-tight text-slate-100 whitespace-nowrap shrink-0"
+        >
+          {t.appTitle}
+        </a>
 
-      {/* ChatGPT-Style Conversational Workspace Sidebar */}
+        {/* Zone 2: Clean Single-Line Text Navigation Links */}
+        <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-slate-300">
+          <button
+            type="button"
+            onClick={() => setAgentForgeOpen(true)}
+            className="hover:text-white transition-colors underline-offset-4 hover:underline whitespace-nowrap shrink-0"
+          >
+            {t.navAgentForge}
+          </button>
+          <button
+            type="button"
+            onClick={() => setBrowserLabOpen(true)}
+            className="hover:text-white transition-colors underline-offset-4 hover:underline whitespace-nowrap shrink-0"
+          >
+            {t.navPlaywrightAndroid}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setCouncilSeedGoal(currentRun?.goal || '');
+              setCouncilOpen(true);
+            }}
+            className="hover:text-white transition-colors underline-offset-4 hover:underline whitespace-nowrap shrink-0"
+          >
+            {t.navCouncil}
+          </button>
+          <button
+            type="button"
+            onClick={() => setGoogleOpen(true)}
+            className="hover:text-white transition-colors underline-offset-4 hover:underline whitespace-nowrap shrink-0"
+          >
+            {accessToken ? t.googleConnected : t.workspaceBtn}
+          </button>
+          <button
+            type="button"
+            onClick={() => setEvidenceOpen(true)}
+            className="hover:text-white transition-colors underline-offset-4 hover:underline whitespace-nowrap shrink-0"
+          >
+            {t.navEvidence}
+          </button>
+        </nav>
+
+        {/* Zone 3: Language & Primary Install/Workspace Controls */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <PWAInstallButton lang={lang} />
+          <button
+            type="button"
+            onClick={handleToggleLang}
+            className="flex items-center gap-1.5 rounded-lg border border-slate-700/85 bg-[#101722] px-3 py-1 text-xs font-medium text-slate-200 hover:border-emerald-500/50 hover:text-white transition-colors whitespace-nowrap shrink-0"
+            title={t.switchLangTitle}
+            aria-label={t.switchLangTitle}
+          >
+            <Languages className="h-3.5 w-3.5 text-emerald-400" />
+            <span>{t.switchLangLabel}</span>
+          </button>
+        </div>
+      </header>
+
+      <OfflineIndicator lang={lang} />
+
+      {/* Conversational Instant Brain & Agent Forge Sidebar */}
       <ChatPanel
         lang={lang}
-        onToggleLang={handleToggleLang}
         collapsed={chatCollapsed}
         onToggleCollapse={() => setChatCollapsed((c) => !c)}
         messages={messages}
         architecture={architecture}
         currentRun={currentRun}
+        latestForgedAgent={forgedAgents[0] || null}
         busy={busy}
         uploading={uploading}
         uploadedArchives={uploadedArchives}
@@ -599,12 +780,12 @@ export const App: React.FC = () => {
         onExecute={handleExecute}
         onControl={handleControl}
         onOpenEvidence={() => setEvidenceOpen(true)}
+        onOpenAgentForge={() => setAgentForgeOpen(true)}
+        onRunForgedAgentAction={handleRunForgedAgentAction}
         onSelectNode={(id) => {
           setViewMode('workflow');
           handleSelectNode(id);
         }}
-        googleConnected={Boolean(accessToken)}
-        onOpenGoogle={() => setGoogleOpen(true)}
       />
 
       {/* Real-Time Node Operational Inspector */}
@@ -623,7 +804,7 @@ export const App: React.FC = () => {
         onSaveEdit={handleSaveNodeEdit}
       />
 
-      {/* Collapsible Bottom Control Dock */}
+      {/* Collapsible Bottom 3D Viewport Control Dock */}
       <BottomDock
         lang={lang}
         collapsed={dockCollapsed}
@@ -648,6 +829,73 @@ export const App: React.FC = () => {
         onOpenGoogle={() => setGoogleOpen(true)}
         googleConnected={Boolean(accessToken)}
         runningTests={runningTests}
+      />
+
+      {/* Agent & Action Forge Modal */}
+      <AgentForgeModal
+        lang={lang}
+        open={agentForgeOpen}
+        agents={forgedAgents}
+        selectedFiles={selectedFiles}
+        onClose={() => setAgentForgeOpen(false)}
+        onAgentForged={(agent) => {
+          setForgedAgents((prev) => [agent, ...prev.filter((a) => a.id !== agent.id)]);
+        }}
+        onAgentExecuted={(agent, output, _browserResult?: BrowserInspectResult) => {
+          setForgedAgents((prev) => prev.map((a) => (a.id === agent.id ? agent : a)));
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `agt_run_${Date.now()}`,
+              role: 'assistant',
+              content: output,
+              ts: new Date().toISOString(),
+              model: lang === 'he' ? agent.heName : agent.name,
+            },
+          ]);
+        }}
+        onDeleteAgent={handleDeleteForgedAgent}
+        onOpenCouncilWithGoal={(g) => {
+          setCouncilSeedGoal(g);
+          setCouncilOpen(true);
+        }}
+      />
+
+      {/* Playwright Browser, Android Emulation & User-Agent Control Lab */}
+      <BrowserAndroidModal
+        lang={lang}
+        open={browserLabOpen}
+        onClose={() => setBrowserLabOpen(false)}
+        onSendToOrchestrator={(goal) =>
+          void handlePlanSubmit({
+            goal,
+            mode: 'orchestrate',
+            target: 'Auto',
+            depth: 'long',
+            files: selectedFiles,
+          })
+        }
+      />
+
+      {/* Deep-Thinking Multi-Model Council & Leaderboard */}
+      <CouncilModal
+        lang={lang}
+        open={councilOpen}
+        initialGoal={councilSeedGoal || currentRun?.goal || ''}
+        attachedFiles={selectedFiles}
+        onClose={() => setCouncilOpen(false)}
+        onSendSynthesisToChat={(title, text) => {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `cncl_${Date.now()}`,
+              role: 'assistant',
+              content: `${title}\n\n${text}`,
+              ts: new Date().toISOString(),
+              model: 'Deep-Thinking Council',
+            },
+          ]);
+        }}
       />
 
       {/* Documentation, Evidence, Tests & RAG Knowledge Drawer */}

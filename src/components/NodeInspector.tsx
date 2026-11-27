@@ -65,7 +65,9 @@ export const NodeInspector: React.FC<NodeInspectorProps> = ({
   return (
     <aside
       dir={lang === 'he' ? 'rtl' : 'ltr'}
-      className="fixed top-3 right-3 bottom-3 z-20 flex w-[min(380px,92vw)] flex-col rounded-2xl border border-slate-800 bg-[#0d131b]/95 shadow-2xl"
+      className={`fixed top-16 bottom-4 z-20 flex w-[min(380px,92vw)] flex-col rounded-2xl border border-slate-800/90 bg-[#0b1017]/95 shadow-2xl ${
+        lang === 'he' ? 'left-4' : 'right-4'
+      }`}
     >
       {/* Header */}
       <div className="flex items-start justify-between border-b border-slate-800 px-4 py-3">

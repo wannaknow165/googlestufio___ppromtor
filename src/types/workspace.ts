@@ -138,6 +138,7 @@ export interface WorkflowRun {
   rollbackSnapshots: { revision: number; ts: string; label: string }[];
   finalAnswer?: string;
   mermaidDiagram?: string;
+  forgedAgent?: ForgedAgent;
 }
 
 export interface SystemArchitecture {
@@ -210,7 +211,7 @@ export interface ProjectSummary {
 }
 
 export type WorkspaceServerEvent =
-  | { type: 'workspace:init'; architecture: SystemArchitecture; run: WorkflowRun | null; evidence: EvidenceBundle | null; knowledge: KnowledgeEntry[]; project: ProjectSummary | null }
+  | { type: 'workspace:init'; architecture: SystemArchitecture; run: WorkflowRun | null; evidence: EvidenceBundle | null; knowledge: KnowledgeEntry[]; project: ProjectSummary | null; agents?: ForgedAgent[] }
   | { type: 'architecture:updated'; architecture: SystemArchitecture }
   | { type: 'run:updated'; run: WorkflowRun }
   | { type: 'node:created'; runId: string; node: WorkflowNode }
@@ -220,7 +221,8 @@ export type WorkspaceServerEvent =
   | { type: 'log:entry'; runId: string; nodeId: string; entry: NodeLogEntry }
   | { type: 'evidence:updated'; evidence: EvidenceBundle }
   | { type: 'knowledge:updated'; knowledge: KnowledgeEntry[] }
-  | { type: 'project:updated'; project: ProjectSummary | null };
+  | { type: 'project:updated'; project: ProjectSummary | null }
+  | { type: 'agents:updated'; agents: ForgedAgent[] };
 
 export interface TelegramExportSummary {
   chatName: string;
@@ -243,4 +245,132 @@ export interface UploadedArchiveManifest {
   attachedFiles: string[];
   createdAt: string;
 }
+
+export type CouncilSeatId = 'claude' | 'fable' | 'deepseek';
+
+export interface CouncilPromptPack {
+  seatId: CouncilSeatId;
+  seatName: string;
+  heTitle: string;
+  heSpecialty: string;
+  externalUrl: string;
+  prompt: string;
+}
+
+export interface CouncilEntryInput {
+  seatId: CouncilSeatId;
+  seatName: string;
+  source: 'server_api' | 'user_pasted';
+  response: string;
+  latencyMs?: number;
+  tokensUsed?: number;
+}
+
+export interface CouncilScoredEntry {
+  seatId: CouncilSeatId;
+  seatName: string;
+  source: 'server_api' | 'user_pasted';
+  response: string;
+  totalScore: number;
+  rank: number;
+  breakdown: {
+    requirementCoverage: number;
+    reasoningDepth: number;
+    safetyAndControls: number;
+    actionabilityAndTests: number;
+    dealOptimization: number;
+  };
+  strengths: string[];
+  gaps: string[];
+  latencyMs?: number;
+  tokensUsed?: number;
+}
+
+export interface CouncilLeaderboardResult {
+  goal: string;
+  evaluatedAt: string;
+  winnerSeatId: CouncilSeatId;
+  leaderboard: CouncilScoredEntry[];
+  bestDealSynthesis: string;
+}
+
+export type BrowserDevicePresetId =
+  | 'android_pixel8'
+  | 'android_galaxy_s24'
+  | 'android_webview'
+  | 'desktop_chrome'
+  | 'ios_safari'
+  | 'custom';
+
+export interface UserAgentProfile {
+  presetId: BrowserDevicePresetId;
+  label: string;
+  heLabel: string;
+  userAgent: string;
+  viewportWidth: number;
+  viewportHeight: number;
+  isMobile: boolean;
+  hasTouch: boolean;
+  deviceScaleFactor: number;
+  platform: 'Android' | 'Desktop' | 'iOS';
+}
+
+export interface BrowserInspectResult {
+  id: string;
+  requestedUrl: string;
+  finalUrl: string;
+  httpStatus: number;
+  title: string;
+  metaDescription: string;
+  appliedProfile: UserAgentProfile;
+  verifiedNavigatorUA: string;
+  verifiedViewport: { width: number; height: number; maxTouchPoints: number };
+  headings: string[];
+  linksCount: number;
+  buttonsCount: number;
+  textExcerpt: string;
+  screenshotDataUrl: string;
+  playwrightSpecCode: string;
+  durationMs: number;
+  inspectedAt: string;
+}
+
+export type AgentArchetype = 'android' | 'playwright_ua' | 'boss' | 'analyst' | 'architect';
+
+export type AgentCapabilityId =
+  | 'playwright_live_scan'
+  | 'user_agent_control'
+  | 'android_apk_scaffold'
+  | 'archive_deep_analysis'
+  | 'council_deal_ranking'
+  | 'workspace_qa_runner';
+
+export interface ForgedAgent {
+  id: string;
+  name: string;
+  heName: string;
+  archetype: AgentArchetype;
+  specialty: string;
+  heSpecialty: string;
+  triggerSummary: string;
+  capabilities: AgentCapabilityId[];
+  userAgentProfile: UserAgentProfile;
+  systemDirective: string;
+  executableArtifactName: string;
+  executableCode: string;
+  immediateAction: {
+    kind: AgentCapabilityId;
+    title: string;
+    heTitle: string;
+    conclusions: string[];
+    defaultTargetUrl?: string;
+    androidPackage?: string;
+  };
+  lastExecutionOutput?: string;
+  runCount: number;
+  createdAt: string;
+}
+
+
+
 

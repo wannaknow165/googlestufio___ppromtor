@@ -56,18 +56,18 @@ function classifyFile(rel: string): {
       description: 'HTTP / WebSocket Runtime Entrypoint & Router',
     };
   }
-  if (base === 'architect.cjs' || base === 'orchestrator.ts') {
+  if (base === 'architect.cjs' || base === 'orchestrator.ts' || base === 'council.ts' || base === 'browserAgent.ts') {
     return {
       kind: 'agent',
       layer: 'agents',
-      description: 'Multi-Agent Coordinator & Tool Execution Engine',
+      description: 'Multi-Agent Coordinator, Council, Playwright & Android Engine',
     };
   }
-  if (base === 'product-provider.cjs' || base === 'core.js' || base === 'flow.js') {
+  if (base === 'product-provider.cjs' || base === 'core.js' || base === 'flow.js' || base === 'zipIntake.ts') {
     return {
       kind: 'module',
       layer: 'services',
-      description: 'Core Specification Validator, Formatter & Graph Engine',
+      description: 'Core Specification Validator, Archive Intake & Graph Engine',
     };
   }
   if (base === 'openai.cjs' || base === 'venice.cjs' || base === 'gemini.ts') {
@@ -91,11 +91,11 @@ function classifyFile(rel: string): {
       description: 'Defensive Security Review & Policy Controls',
     };
   }
-  if (base.endsWith('.test.cjs')) {
+  if (base.endsWith('.test.cjs') || base.endsWith('.test.ts')) {
     return {
       kind: 'qa',
       layer: 'services',
-      description: 'Automated Node.js Test Suite',
+      description: 'Automated Node.js & TypeScript Test Suite',
     };
   }
   return {

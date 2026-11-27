@@ -1,0 +1,12 @@
+{
+  "presetId": "android_pixel8",
+  "label": "Android 15 · Pixel 8 Pro (Chrome Mobile)",
+  "heLabel": "אנדרואיד 15 · Pixel 8 Pro (Chrome נייד)",
+  "userAgent": "Mozilla/5.0 (Linux; Android 15; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.6998.95 Mobile Safari/537.36",
+  "viewportWidth": 412,
+  "viewportHeight": 915,
+  "isMobile": true,
+  "hasTouch": true,
+  "deviceScaleFactor": 2.625,
+  "platform": "Android"
+}
